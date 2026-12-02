@@ -17,8 +17,8 @@ ArborML is a cross-platform desktop application written in  Python. It requires
 ## 0. Get the code
 
 ```bash
-git clone https://github.com/<user>/ArborML.git
-cd ArborML
+git clone https://github.com/arborml/ArborML.git
+cd arborml
 ```
 
 Alternatively, download the archive from the repository's *Releases* page and
