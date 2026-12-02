@@ -87,7 +87,7 @@ Then install the dependencies and launch:
 
 ```bash
 pip install -r requirements.txt
-python arborml.py
+python Arborml.py
 ```
 
 ### Dependencies
