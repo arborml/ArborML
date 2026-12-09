@@ -14,11 +14,24 @@ ArborML is a cross-platform desktop application written in  Python. It requires
 
 ---
 
+## Quick install (PyPI)
+
+After the system packages of section 1 and a virtual environment (section 2):
+
+```bash
+pip install arborml
+arborml
+```
+
+The sections below describe the installation from source.
+
+---
+
 ## 0. Get the code
 
 ```bash
 git clone https://github.com/arborml/ArborML.git
-cd arborml
+cd ArborML
 ```
 
 Alternatively, download the archive from the repository's *Releases* page and
@@ -99,8 +112,10 @@ python -m venv .venv
 
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -e .
 ```
+
+(`pip install -r requirements.txt` installs the dependencies only.)
 
 
 ---
@@ -108,8 +123,10 @@ pip install -r requirements.txt
 ## 4. Run
 
 ```bash
-python ArborML.py
+arborml
 ```
+
+or, from the repository root, `python ArborML.py`.
 
 ---
 

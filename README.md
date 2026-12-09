@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: GPL](https://img.shields.io/badge/License-GPL-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)]()
-[![Version](https://img.shields.io/badge/Version-2.0-brightgreen)]()
+[![PyPI](https://img.shields.io/pypi/v/arborml)](https://pypi.org/project/arborml/)
 [![Languages](https://img.shields.io/badge/UI%20languages-7-orange)]()
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22694720.svg)](https://doi.org/10.5281/zenodo.22694720)
 
@@ -49,7 +49,7 @@ Unlike general-purpose platforms, ArborML is deliberately narrow in scope. It fo
 | - **Linear regression baseline** | Check whether your variables are linearly dependent before going further |
 | - **Editable hyperparameters** | Sensible defaults suggested for every model, all of them adjustable |
 | - **Model interpretation** | True vs. predicted plots, R2, RMSE, MSE, MAE, feature importance, SHAP values |
-| - **On demand prediction** | Move an input, read the new predicted response immediately ‚no batch file needed |
+| - **On demand prediction** | Move an input, read the new predicted response immediately, no batch file needed |
 | - **Model export** | Save a trained model to a self-contained `.arborml` file and reload it later |
 | - **PDF report** | Figures, data summary, hyperparameters, metrics, timestamp and all session predictions in one document |
 | - **Seven UI languages** | English, Spanish, French, German, Chinese, Japanese, Korean |
@@ -65,30 +65,35 @@ Unlike general-purpose platforms, ArborML is deliberately narrow in scope. It fo
 - **RAM**: 8 GB recommended
 - **GPU**: not required
 
+### Install with pip (recommended)
+
+```bash
+python -m venv .venv
+# Windows:        .venv\Scripts\activate
+# macOS / Linux:  source .venv/bin/activate
+
+pip install arborml
+arborml
+```
+
+`arborml` launches the graphical interface (`python -m arborml` works too).
+Upgrade later with `pip install --upgrade arborml`.
+
+On macOS, XGBoost and SHAP need OpenMP: `brew install libomp`.
+
 ### Install from source
 
 ```bash
-git clone https://github.com/arborml/arborml.git
-cd arborml
+git clone https://github.com/arborml/ArborML.git
+cd ArborML
 python -m venv .venv
+# activate it as above, then:
+pip install -e .
+arborml
 ```
 
-Activate the environment:
-
-```bash
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-```
-
-Then install the dependencies and launch:
-
-```bash
-pip install -r requirements.txt
-python Arborml.py
-```
+`python ArborML.py` still works from the repository root once the
+dependencies are installed (`pip install -r requirements.txt`).
 
 ### Dependencies
 
@@ -107,10 +112,11 @@ seaborn
 reportlab
 ```
 
-`tkinter` ships with most Python distributions. On Debian/Ubuntu it may need to be installed separately:
+`tkinter` cannot be installed with pip. It ships with the python.org installers for Windows and macOS. On Debian/Ubuntu, and with Homebrew's Python, install it separately:
 
 ```bash
-sudo apt install python3-tk
+sudo apt install python3-tk   # Debian / Ubuntu
+brew install python-tk        # macOS, Homebrew Python
 ```
 
 ## Quick start
@@ -131,8 +137,8 @@ The dataset is expected as a standard tabular file: one row per sample, one colu
 
 ### 2. Explore
 
-- **Histograms** ‚A distribution of each individual variable, useful for spotting gaps, imbalance, or discretised parameters.
-- **Correlation heatmap** ‚A Pearson correlation coefficients between all variables, on a -1 to 1 scale.
+- **Histograms**: distribution of each individual variable, useful for spotting gaps, imbalance, or discretised parameters.
+- **Correlation heatmap**: Pearson correlation coefficients between all variables, on a -1 to 1 scale.
 
 ### 3. Train
 
@@ -217,7 +223,7 @@ These values reproduce those obtained previously with a non-GUI, script-based an
 
 ### On-demand prediction
 
-For a composite with 1000 nm MgO particles, pressed at 800 MPa and annealed in air at 400°C for 50 min, the gradient boosting model predicts a resonance frequency of **92.8 kHz** ‚consistent with the low-frequency regime expected at that temperature and annealing time.
+For a composite with 1000 nm MgO particles, pressed at 800 MPa and annealed in air at 400°C for 50 min, the gradient boosting model predicts a resonance frequency of **92.8 kHz**, consistent with the low-frequency regime expected at that temperature and annealing time.
 
 **Data sources**
 
@@ -228,7 +234,7 @@ For a composite with 1000 nm MgO particles, pressed at 800 MPa and annealed in a
 
 The entire interface is available in seven languages, with English as the default:
 
-🇬🇧 English 🇪🇸 Espagnol 🇫🇷 Français 🇩🇪 Deutsch 🇨🇳 Chinese 🇯🇵 Japanese 🇰🇷 Korean
+🇬🇧 English 🇪🇸 Español 🇫🇷 Français 🇩🇪 Deutsch 🇨🇳 Chinese 🇯🇵 Japanese 🇰🇷 Korean
 
 The language can be changed at any time from the interface.
 
@@ -255,11 +261,10 @@ If ArborML contributes to work you publish, please cite the software paper:
   title   = {ArborML: A Python-based GUI application for tree-based
              machine learning prediction of material properties},
   year    = {2026},
-  note    = {Software available at https://github.com/arborml/arborml}
+  note    = {Software available at https://github.com/arborml/ArborML}
 }
 ```
 
-<!Publication submitted to SoftwareX  -->
 
 ### Related work using the ArborML analytical core
 
