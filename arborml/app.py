@@ -1,5 +1,5 @@
 """
-ArborML 2.0 
+ArborML 2.0.1
 Works on macOS, Windows & Linux 
 GPL-3.0 license
 https://github.com/arborml/arborml
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from io import BytesIO
 import tkinter as tk
-from tkinter import filedialog, messagebox, simpledialog
+from tkinter import filedialog, messagebox
 from tkinter import font as tkfont
 
 import customtkinter as ctk
@@ -50,11 +50,19 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeRegressor
 
+XGB_IMPORT_ERROR: str | None = None
 try:
     from xgboost import XGBRegressor
     XGB_AVAILABLE = True
-except ImportError:
+except Exception as _xgb_exc:
+    # Not only ImportError: on macOS, when the OpenMP runtime is missing,
+    # importing xgboost raises xgboost.core.XGBoostError ("libomp.dylib
+    # could not be loaded"), which used to crash ArborML at start-up.
+    # The application now starts without the XGBoost model instead.
     XGB_AVAILABLE = False
+    if not isinstance(_xgb_exc, ImportError):
+        XGB_IMPORT_ERROR = str(_xgb_exc).strip().splitlines()[0] \
+            if str(_xgb_exc).strip() else type(_xgb_exc).__name__
 
 try:
     import shap
@@ -72,7 +80,17 @@ from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfgen import canvas as pdfcanvas
 from reportlab.platypus import Table, TableStyle
 
-from arborml import __version__
+try:
+    from arborml import __version__
+except ImportError:
+    # Run as a standalone script (python app.py) outside the installed
+    # package: fall back to the installed distribution's metadata, then to
+    # the version written in this file's header.
+    try:
+        from importlib.metadata import version as _dist_version
+        __version__ = _dist_version("arborml")
+    except Exception:
+        __version__ = "2.0"
 
 APP_NAME = "ArborML"
 APP_VERSION = __version__
@@ -1604,6 +1622,97 @@ _GROUP_TRANSLATIONS: dict[str, dict[str, str]] = {
 for _lang, _entries in _GROUP_TRANSLATIONS.items():
     TRANSLATIONS[_lang].update(_entries)
 
+_ENCODING_TRANSLATIONS: dict[str, dict[str, str]] = {
+    "en": {
+        "encoding_auto_desc": "One-hot for columns with up to 10 categories; "
+                              "ordinal for binary columns and for columns "
+                              "with many categories (names, identifiers).",
+        "onehot_too_wide": "One-hot encoding would create {n} columns "
+                           "(limit: {max}). Columns with the most "
+                           "categories: {cols}.\n\nEach category becomes a "
+                           "column, so text columns such as names or "
+                           "identifiers cannot be one-hot encoded. Choose "
+                           "“Auto” or “Ordinal”, or "
+                           "remove these columns from the file.",
+    },
+    "fr": {
+        "encoding_auto_desc": "One-hot pour les colonnes ayant jusqu'à 10 "
+                              "catégories ; ordinal pour les colonnes "
+                              "binaires et celles à nombreuses "
+                              "catégories (noms, identifiants).",
+        "onehot_too_wide": "L'encodage one-hot créerait {n} colonnes "
+                           "(limite : {max}). Colonnes ayant le plus de "
+                           "catégories : {cols}.\n\nChaque "
+                           "catégorie devient une colonne : des colonnes "
+                           "de texte comme des noms ou des identifiants ne "
+                           "peuvent pas être encodées en one-hot. "
+                           "Choisissez « Auto » ou « Ordinal "
+                           "», ou retirez ces colonnes du fichier.",
+    },
+    "es": {
+        "encoding_auto_desc": "One-hot para columnas con hasta 10 "
+                              "categorías; ordinal para columnas binarias "
+                              "y para las de muchas categorías (nombres, "
+                              "identificadores).",
+        "onehot_too_wide": "La codificación one-hot crearía {n} "
+                           "columnas (límite: {max}). Columnas con más "
+                           "categorías: {cols}.\n\nCada categoría se "
+                           "convierte en una columna, por lo que columnas de "
+                           "texto como nombres o identificadores no pueden "
+                           "codificarse en one-hot. Elija «Auto» o "
+                           "«Ordinal», o elimine estas columnas del "
+                           "archivo.",
+    },
+    "de": {
+        "encoding_auto_desc": "One-Hot für Spalten mit bis zu 10 "
+                              "Kategorien; Ordinal für binäre Spalten "
+                              "und für Spalten mit vielen Kategorien "
+                              "(Namen, Kennungen).",
+        "onehot_too_wide": "Die One-Hot-Kodierung würde {n} Spalten "
+                           "erzeugen (Grenze: {max}). Spalten mit den meisten "
+                           "Kategorien: {cols}.\n\nJede Kategorie wird zu "
+                           "einer Spalte; Textspalten wie Namen oder Kennungen "
+                           "können daher nicht One-Hot-kodiert werden. "
+                           "Wählen Sie „Auto“ oder "
+                           "„Ordinal“ oder entfernen Sie diese "
+                           "Spalten aus der Datei.",
+    },
+    "zh": {
+        "encoding_auto_desc": "类别数不超过 10 的列使用独热编码；"
+                              "二值列和类别很多的列（姓名、标识符）"
+                              "使用有序编码。",
+        "onehot_too_wide": "独热编码将生成 {n} 列（上限：{max}）。"
+                           "类别最多的列：{cols}。\n\n"
+                           "每个类别都会变成一列，因此姓名或标识符"
+                           "等文本列无法使用独热编码。请选择"
+                           "“自动”或“有序”，或从文件中删除这些列。",
+    },
+    "ja": {
+        "encoding_auto_desc": "カテゴリ数が 10 以下の列はワンホット、"
+                              "2 値の列とカテゴリの多い列（名前・識別子）"
+                              "は順序エンコード。",
+        "onehot_too_wide": "ワンホットエンコードでは {n} 列になります"
+                           "（上限：{max}）。カテゴリの多い列：{cols}。\n\n"
+                           "各カテゴリが 1 列になるため、名前や識別子の"
+                           "ようなテキスト列はワンホットにできません。"
+                           "「自動」または「順序」を選ぶか、"
+                           "これらの列をファイルから削除してください。",
+    },
+    "ko": {
+        "encoding_auto_desc": "카테고리가 10개 이하인 열은 원-핫, "
+                              "이진 열과 카테고리가 많은 열(이름, 식별자)은 "
+                              "순서 인코딩.",
+        "onehot_too_wide": "원-핫 인코딩을 하면 {n}개의 열이 생깁니다 "
+                           "(한도: {max}). 카테고리가 가장 많은 열: {cols}.\n\n"
+                           "각 카테고리가 하나의 열이 되므로 이름이나 "
+                           "식별자 같은 텍스트 열은 원-핫 인코딩할 수 "
+                           "없습니다. \"자동\" 또는 \"순서\"를 선택하거나 "
+                           "파일에서 이 열들을 제거하세요.",
+    },
+}
+for _lang, _entries in _ENCODING_TRANSLATIONS.items():
+    TRANSLATIONS[_lang].update(_entries)
+
 
 TRUE_TOKENS = {"1", "true", "yes", "y", "oui", "o", "vrai", "s\u00ed", "si",
                "ja", "wahr", "\u662f", "\u306f\u3044", "\uc608"}
@@ -1976,6 +2085,7 @@ ENCODING_ONEHOT = "onehot"
 ENCODING_NATIVE = "native"
 ENCODING_CHOICES = (ENCODING_AUTO, ENCODING_ORDINAL,
                     ENCODING_ONEHOT, ENCODING_NATIVE)
+ONEHOT_MAX_CATEGORIES = 10
 
 
 @dataclass
@@ -1994,31 +2104,79 @@ class ColumnEncoders:
         self.method = method
         self.infos: dict[str, ColumnEncodingInfo] = {}
 
-    def _choose(self, s: pd.Series) -> str:
+    def _choose(self, n_cats: int) -> str:
         if self.method != ENCODING_AUTO:
             return self.method
-        return (ENCODING_ORDINAL if s.nunique(dropna=False) <= 10
-                else ENCODING_ONEHOT)
+        # One-hot only where it stays compact. Binary columns need a single
+        # 0/1 column (ordinal), and high-cardinality text columns (names,
+        # identifiers, ticket numbers...) would otherwise explode into
+        # hundreds of features, so they are encoded as ordinal as well.
+        if 2 < n_cats <= ONEHOT_MAX_CATEGORIES:
+            return ENCODING_ONEHOT
+        return ENCODING_ORDINAL
 
-    def fit_transform(self, df: pd.DataFrame) -> pd.DataFrame:
-        self.infos.clear()
-        cols: dict[str, pd.Series] = {}
+    def _plan(self, df: pd.DataFrame) -> dict[str, object]:
+        """Decide, column by column, how each one will be encoded.
+
+        Returns {column: ("numeric", series) | (method, s_str, cats)}.
+        Nothing is materialised yet, so the width of the encoded table can
+        be checked before any one-hot column is built.
+        """
+        plan: dict[str, object] = {}
         for col in df.columns:
             s = df[col]
             if pd.api.types.is_numeric_dtype(s):
-                cols[col] = s
+                plan[col] = ("numeric", s)
                 continue
             coerced = pd.to_numeric(s, errors="coerce")
             filled = s.notna()
-
             if (not filled.any()
                     or coerced[filled].notna().mean() >= NUMERIC_MIN_FRAC):
-                cols[col] = coerced
+                plan[col] = ("numeric", coerced)
                 continue
-            s_str = s.astype(str)
-            s_str = s_str.where(s.notna(), "__missing__")
+            s_str = s.astype(str).where(s.notna(), "__missing__")
             cats = sorted(s_str.unique().tolist())
-            method = self._choose(s_str)
+            plan[col] = (self._choose(len(cats)), s_str, cats)
+        return plan
+
+    @staticmethod
+    def _width(plan: dict[str, object]) -> int:
+        return sum(len(entry[2]) if entry[0] == ENCODING_ONEHOT else 1
+                   for entry in plan.values())
+
+    def _check_width(self, plan: dict[str, object]) -> None:
+        width = self._width(plan)
+        if width <= MAX_COLUMNS:
+            return
+        onehot = sorted(((col, len(entry[2])) for col, entry in plan.items()
+                         if entry[0] == ENCODING_ONEHOT),
+                        key=lambda item: item[1], reverse=True)
+        if self.method == ENCODING_AUTO:
+            # Auto mode never fails because of its own choices: demote the
+            # widest one-hot columns to ordinal until the table fits.
+            for col, _ in onehot:
+                _, s_str, cats = plan[col]
+                plan[col] = (ENCODING_ORDINAL, s_str, cats)
+                if self._width(plan) <= MAX_COLUMNS:
+                    return
+            return
+        if onehot:
+            wide = [(c, n) for c, n in onehot if n > ONEHOT_MAX_CATEGORIES]
+            worst = ", ".join(f"{c} ({n})" for c, n in (wide or onehot)[:5])
+            raise ValueError(tr("onehot_too_wide", n=width, max=MAX_COLUMNS,
+                                cols=worst))
+
+    def fit_transform(self, df: pd.DataFrame) -> pd.DataFrame:
+        self.infos.clear()
+        plan = self._plan(df)
+        self._check_width(plan)
+        cols: dict[str, pd.Series] = {}
+        for col, entry in plan.items():
+            method = entry[0]
+            if method == "numeric":
+                cols[col] = entry[1]
+                continue
+            _, s_str, cats = entry
 
             if method == ENCODING_ORDINAL:
                 mapping = {c: float(i) for i, c in enumerate(cats)}
@@ -2034,7 +2192,7 @@ class ColumnEncoders:
                 for c in cats:
                     name = f"{col}_{c}"
                     base, k = name, 1
-                    while name in cols:
+                    while name in cols or name in plan:
                         name = f"{base}_{k}"
                         k += 1
                     new_cols.append(name)
@@ -2271,11 +2429,14 @@ class DataManager:
         n_rows_in = len(df)
         df.columns = [str(c) for c in df.columns]
 
-        encoders = ColumnEncoders(encoding)
-        df = prog.run(encoders.fit_transform, df)
-
+        # Checked on the raw file: a huge column count here means the
+        # separator was not recognised. A table that only becomes too wide
+        # after one-hot encoding gets its own message (onehot_too_wide).
         if df.shape[1] > MAX_COLUMNS:
             raise ValueError(tr("too_many_cols", n=df.shape[1]))
+
+        encoders = ColumnEncoders(encoding)
+        df = prog.run(encoders.fit_transform, df)
 
         cols_before = df.shape[1]
         df = df.dropna(axis=1, how="all")
@@ -2851,6 +3012,9 @@ def fig_to_buffer(fig: plt.Figure, dpi=200) -> BytesIO:
     return buf
 
 
+HIST_COLOR = "#5F6B73"
+
+
 def histograms_figure(df, ncols=2):
     cols = [c for c in df.columns
             if pd.api.types.is_numeric_dtype(df[c])
@@ -2865,9 +3029,11 @@ def histograms_figure(df, ncols=2):
                                     hspace=0.14, wspace=0.08)
 
         axes = np.atleast_1d(axes).ravel()
-        colors = plt.cm.viridis(np.linspace(0.15, 0.85, max(len(cols), 1)))
+        # One neutral colour for every panel: the variables are already
+        # separated by facet, so colour would encode nothing.
+        color = HIST_COLOR
 
-        for ax, col, color in zip(axes, cols, colors):
+        for ax, col in zip(axes, cols):
             s = df[col]
             if s.dtype.name == "category" or pd.api.types.is_bool_dtype(s):
                 counts = s.astype(str).value_counts().sort_index()
@@ -2879,7 +3045,7 @@ def histograms_figure(df, ncols=2):
             else:
                 ax.hist(s.dropna(), bins=20, color=color, edgecolor="none")
             ax.set_xlabel(col, fontsize=9, labelpad=3)
-            ax.set_ylabel("Count", fontsize=9)
+            ax.set_ylabel(tr("count"), fontsize=9)
             ax.tick_params(labelsize=8)
             ax.grid(axis="both", alpha=0.25, linewidth=0.6)
 
@@ -3234,6 +3400,65 @@ class PlotWindow(ctk.CTkToplevel):
             close_figures(self._figs)
             self._figs.clear()
         super().destroy()
+
+
+class AskStringDialog(ctk.CTkToplevel):
+    """Text-input dialog drawn with customtkinter.
+
+    Replaces tkinter.simpledialog.askstring, which calls the macOS-only Tk
+    command ``::tk::unsupported::MacWindowStyle``. Some Tk builds (e.g.
+    Homebrew Python 3.15) no longer provide it, so askstring raised
+    TclError: invalid command name and no file could be loaded.
+    """
+
+    def __init__(self, master, title: str, prompt: str):
+        super().__init__(master)
+        self.result: str | None = None
+        self.title(f"{APP_NAME} \u2014 {title}")
+        self.resizable(False, False)
+        self.protocol("WM_DELETE_WINDOW", self._cancel)
+
+        ctk.CTkLabel(self, text=prompt, justify="left", anchor="w",
+                     wraplength=400).pack(fill="x", padx=20, pady=(18, 8))
+        self.entry = ctk.CTkEntry(self, width=400)
+        self.entry.pack(padx=20)
+
+        btns = ctk.CTkFrame(self, fg_color="transparent")
+        btns.pack(fill="x", padx=20, pady=16)
+        ctk.CTkButton(btns, text=tr("close"), fg_color="gray40",
+                      command=self._cancel).pack(side="right", padx=4)
+        ctk.CTkButton(btns, text=tr("ok"), fg_color=ACCENT,
+                      hover_color=ACCENT_HOVER,
+                      command=self._ok).pack(side="right", padx=4)
+
+        self.bind("<Return>", lambda _ev: self._ok())
+        self.bind("<KP_Enter>", lambda _ev: self._ok())
+        self.bind("<Escape>", lambda _ev: self._cancel())
+        self.transient(master)
+        self.after(80, self._activate)
+
+    def _activate(self):
+        try:
+            self.lift()
+            self.entry.focus_set()
+            self.grab_set()
+        except Exception:
+            pass
+
+    def _ok(self):
+        self.result = self.entry.get()
+        self.destroy()
+
+    def _cancel(self):
+        self.result = None
+        self.destroy()
+
+
+def ask_string(master, title: str, prompt: str) -> str | None:
+    """Same contract as simpledialog.askstring: text, or None if cancelled."""
+    dlg = AskStringDialog(master, title, prompt)
+    master.wait_window(dlg)
+    return dlg.result
 
 
 class EncodingDialog(ctk.CTkToplevel):
@@ -3825,8 +4050,7 @@ class ArborMLApp(ctk.CTk):
             return
         sep = None
         if DataManager.needs_separator(path):
-            sep = simpledialog.askstring(tr("sep_title"), tr("sep_msg"),
-                                         parent=self)
+            sep = ask_string(self, tr("sep_title"), tr("sep_msg"))
 
         dlg = EncodingDialog(self, current=self._last_encoding)
         self.wait_window(dlg)
@@ -3994,6 +4218,13 @@ def main(argv: list[str] | None = None) -> None:
         level=logging.INFO,
         format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
         datefmt="%H:%M:%S")
+    if XGB_IMPORT_ERROR:
+        hint = (" On macOS, install the OpenMP runtime with "
+                "'brew install libomp' and restart ArborML." if IS_MACOS
+                else "")
+        logger.warning("XGBoost is installed but could not be loaded (%s); "
+                       "the XGBoost model is disabled.%s",
+                       XGB_IMPORT_ERROR, hint)
     try:
         ArborMLApp().mainloop()
     finally:
