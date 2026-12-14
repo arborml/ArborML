@@ -1,4 +1,4 @@
-"""Launcher kept for people who clone the repository: `python ArborML.py`.
+"""Launcher kept for people who clone the repository: `python run_arborml.py`.
 
 Once installed with `pip install arborml`, simply type `arborml`.
 """

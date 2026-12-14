@@ -1,5 +1,5 @@
 """
-ArborML 2.0.1
+ArborML 2.0.2
 Works on macOS, Windows & Linux 
 GPL-3.0 license
 https://github.com/arborml/arborml
@@ -90,7 +90,7 @@ except ImportError:
         from importlib.metadata import version as _dist_version
         __version__ = _dist_version("arborml")
     except Exception:
-        __version__ = "2.0"
+        __version__ = "2.0.2"
 
 APP_NAME = "ArborML"
 APP_VERSION = __version__

@@ -1,4 +1,4 @@
-# ArborML 2.0 — Installation
+# ArborML 2.0.2 — Installation
 
 ArborML is a cross-platform desktop application written in  Python. It requires
 **Python 3.9 or newer** and runs on CPU only — no GPU is needed. 8 GB of ram was enough.
@@ -126,7 +126,7 @@ pip install -e .
 arborml
 ```
 
-or, from the repository root, `python ArborML.py`.
+or, from the repository root, `python run_arborml.py`.
 
 ---
 

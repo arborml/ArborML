@@ -3,4 +3,4 @@
 Launch the application with ``arborml`` in a terminal, or ``python -m arborml``.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.0.2"

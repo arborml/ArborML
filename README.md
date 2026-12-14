@@ -5,7 +5,7 @@
 **A Python-based GUI application for tree-based machine learning prediction of material properties**
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/arborml/ArborML/blob/main/LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)]()
 [![PyPI](https://img.shields.io/pypi/v/arborml)](https://pypi.org/project/arborml/)
 [![Languages](https://img.shields.io/badge/UI%20languages-7-orange)]()
@@ -86,7 +86,7 @@ Two system packages cannot be installed by pip, so `pip install arborml` does no
 - **macOS**: XGBoost needs the OpenMP runtime. Install it once with `brew install libomp`. Without it, ArborML still starts but the XGBoost model is disabled, and a message in the terminal explains how to enable it.
 - **Linux**: the graphical interface needs Tk, for example `sudo apt install python3-tk` on Debian/Ubuntu.
 
-The python.org installers for Windows and macOS already include Tk. See [INSTALL.md](INSTALL.md) for all system packages, platform-specific steps and tested configurations.
+The python.org installers for Windows and macOS already include Tk. See [INSTALL.md](https://github.com/arborml/ArborML/blob/main/INSTALL.md) for all system packages, platform-specific steps and tested configurations.
 
 ### Install with pip (recommended)
 
@@ -113,7 +113,7 @@ pip install -e .
 arborml
 ```
 
-`python ArborML.py` still works from the repository root once the
+`python run_arborml.py` still works from the repository root once the
 dependencies are installed (`pip install -r requirements.txt`).
 
 ### Dependencies
@@ -144,7 +144,7 @@ brew install python-tk        # macOS, Homebrew Python
 ## Quick start
 
 1. **Launch** ArborML.
-2. Click **Load a file** and select your dataset. The interface displays the file name, the number of rows and columns, and the column names read from the first line (these can be renamed). To try ArborML right away, use one of the files in [`datasets`](datasets).
+2. Click **Load a file** and select your dataset. The interface displays the file name, the number of rows and columns, and the column names read from the first line (these can be renamed). To try ArborML right away, use one of the files in [`datasets`](https://github.com/arborml/ArborML/blob/main/datasets).
 3. In **Explore**, click **Histograms** and **Correlation heatmap** to inspect the data.
 4. In **Modeling**, pick a model, select the inputs and the output, review the hyperparameters and the analysis options, and click **Train the model**. If your file contains replicates, declare a group column (see [Validation safeguards](#validation-safeguards)).
 5. Read the true-vs-predicted plot, the metrics, the feature importances, the SHAP summary and any safeguard warning.
@@ -369,14 +369,14 @@ Predicting a new test condition is therefore about twice as inaccurate as a rand
 
 ## Example datasets
 
-The [`datasets`](datasets) folder contains the four public datasets used in the ArborML paper. Each one illustrates a different safeguard and can be opened directly with **Load a file**. Column descriptions, units, levels and data notes are given in [`datasets/README.md`](datasets/README.md).
+The [`datasets`](https://github.com/arborml/ArborML/blob/main/datasets) folder contains the four public datasets used in the ArborML paper. Each one illustrates a different safeguard and can be opened directly with **Load a file**. Column descriptions, units, levels and data notes are given in [`datasets/README.md`](https://github.com/arborml/ArborML/blob/main/datasets/README.md).
 
 | File | Material system | Rows | Target | Used to illustrate |
 |---|---|---|---|---|
-| [`Bures_SMC.xlsx`](datasets/Bures_SMC.xlsx) | Fe–3 wt% MgO soft magnetic composites | 282 | Resonance frequency (kHz), 0.9–3300 | Benchmark, log10 suggestion |
-| [`Gerritzen_Tensile.xlsx`](datasets/Gerritzen_Tensile.xlsx) | HCT590X steel, EN-AW 6014 T4/T6 aluminium, uniaxial tension | 187 | Ultimate tensile strength (MPa) | Replicate detection, group column, LOGO |
-| [`Azadi_HCF_testing_raw_data.xlsx`](datasets/Azadi_HCF_testing_raw_data.xlsx) | AlSi12CuNiMg piston alloy, high-cycle fatigue | 147 | Fatigue life (cycles), 500–1.4 × 10⁶ | log10 suggestion |
-| [`Al_Mansur_PV.xlsx`](datasets/Al_Mansur_PV.xlsx) | Aged photovoltaic modules (10, 40, 80, 250 W) | 160 | Maximum power Pm (W) | Target-leakage check (Pm = Vmp × Imp) |
+| [`Bures_SMC.xlsx`](https://github.com/arborml/ArborML/blob/main/datasets/Bures_SMC.xlsx) | Fe–3 wt% MgO soft magnetic composites | 282 | Resonance frequency (kHz), 0.9–3300 | Benchmark, log10 suggestion |
+| [`Gerritzen_Tensile.xlsx`](https://github.com/arborml/ArborML/blob/main/datasets/Gerritzen_Tensile.xlsx) | HCT590X steel, EN-AW 6014 T4/T6 aluminium, uniaxial tension | 187 | Ultimate tensile strength (MPa) | Replicate detection, group column, LOGO |
+| [`Azadi_HCF_testing_raw_data.xlsx`](https://github.com/arborml/ArborML/blob/main/datasets/Azadi_HCF_testing_raw_data.xlsx) | AlSi12CuNiMg piston alloy, high-cycle fatigue | 147 | Fatigue life (cycles), 500–1.4 × 10⁶ | log10 suggestion |
+| [`Al_Mansur_PV.xlsx`](https://github.com/arborml/ArborML/blob/main/datasets/Al_Mansur_PV.xlsx) | Aged photovoltaic modules (10, 40, 80, 250 W) | 160 | Maximum power Pm (W) | Target-leakage check (Pm = Vmp × Imp) |
 
 These files are copies of openly published data, redistributed for reproducibility. **If you use them, cite the original publications:**
 
@@ -410,7 +410,7 @@ ArborML/
 │   ├── Azadi_HCF_testing_raw_data.xlsx
 │   ├── Bures_SMC.xlsx
 │   └── Gerritzen_Tensile.xlsx
-├── ArborML.py            # Launcher for running from the repository root
+├── run_arborml.py         # Launcher for running from the repository root
 ├── INSTALL.md            # Detailed installation guide
 ├── LICENSE               # GPL-3.0
 ├── README.md
@@ -500,7 +500,7 @@ You can also cite the archived software: https://doi.org/10.5281/zenodo.22694720
 
 ## License
 
-Distributed under the **GNU General Public License v3.0 (GPL-3.0-only)**. See [`LICENSE`](LICENSE) for details.
+Distributed under the **GNU General Public License v3.0 (GPL-3.0-only)**. See [`LICENSE`](https://github.com/arborml/ArborML/blob/main/LICENSE) for details.
 
 ArborML is academic open-source software and is not currently used in a commercial setting.
 
